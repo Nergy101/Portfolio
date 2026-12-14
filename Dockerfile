@@ -1,5 +1,5 @@
 ### STAGE 1: Build ###
-FROM node:26-alpine AS build
+FROM node:22-alpine AS build
 WORKDIR /usr/src/app
 
 # Only copy package files first to leverage Docker cache
@@ -14,6 +14,9 @@ RUN npm run build
 
 ### STAGE 2: Run ###
 FROM nginx:1.31-alpine
+
+# Pull latest alpine security patches (base image tags lag the repos by days)
+RUN apk upgrade --no-cache
 
 # Copy custom nginx config
 COPY config/nginx.conf /etc/nginx/nginx.conf
